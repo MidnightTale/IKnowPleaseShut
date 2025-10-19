@@ -1,16 +1,17 @@
 {
-  "required": true,
+  "required": false,
   "minVersion": "0.8",
+  "priority": 2000,
   "package": "fun.mntale.iknowpleaseshut.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [
-  ],
-  "client": [
-  ],
+  "plugin": "fun.mntale.iknowpleaseshut.EarlyLogFilterPlugin",
+  "mixins": ["MixinLoggerFilter"],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   },
   "overwrites": {
     "requireAnnotations": true
-  }
+  },
+  "verbose": false
 }

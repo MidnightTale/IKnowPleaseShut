@@ -1,50 +1,92 @@
 package fun.mntale.iknowpleaseshut;
 
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-// An example config class. This is not required, but it's a good idea to have one to keep your config organized.
-// Demonstrates how to use Neo's config APIs
-@EventBusSubscriber(modid = Iknowpleaseshut.MODID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(
+    modid = Iknowpleaseshut.MODID,
+    bus = EventBusSubscriber.Bus.MOD
+)
 public class Config {
-    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
-    private static final ModConfigSpec.BooleanValue LOG_DIRT_BLOCK = BUILDER.comment("Whether to log the dirt block on common setup").define("logDirtBlock", true);
+    private static final ModConfigSpec.Builder BUILDER =
+        new ModConfigSpec.Builder();
 
-    private static final ModConfigSpec.IntValue MAGIC_NUMBER = BUILDER.comment("A magic number").defineInRange("magicNumber", 42, 0, Integer.MAX_VALUE);
+    private static final ModConfigSpec.BooleanValue SUPPRESS_CLASS_NOT_FOUND =
+        BUILDER.comment(
+            "Whether to suppress ClassNotFoundException warnings from mixin"
+        )
+            .comment("Set to false if you want to see these warnings")
+            .define("suppressClassNotFoundException", true);
 
-    public static final ModConfigSpec.ConfigValue<String> MAGIC_NUMBER_INTRODUCTION = BUILDER.comment("What you want the introduction message to be for the magic number").define("magicNumberIntroduction", "The magic number is... ");
+    private static final ModConfigSpec.BooleanValue LOG_SUPPRESSED_WARNINGS =
+        BUILDER.comment(
+            "Whether to log suppressed warnings at INFO level instead"
+        )
+            .comment(
+                "This lets you see which mods are trying to load missing classes"
+            )
+            .define("logSuppressedWarnings", false);
 
-    // a list of strings that are treated as resource locations for items
-    private static final ModConfigSpec.ConfigValue<List<? extends String>> ITEM_STRINGS = BUILDER.comment("A list of items to log on common setup.").defineListAllowEmpty("items", List.of("minecraft:iron_ingot"), Config::validateItemName);
+    private static final ModConfigSpec.BooleanValue SHOW_MOD_NAME =
+        BUILDER.comment(
+            "When logging suppressed warnings, show which mod is requesting the missing class"
+        )
+            .comment("Only works if logSuppressedWarnings is true")
+            .define("showModName", true);
 
-    static final ModConfigSpec SPEC = BUILDER.build();
+    private static final ModConfigSpec.BooleanValue LOG_SUMMARY =
+        BUILDER.comment("Log a summary of suppressed warnings on startup")
+            .comment("Shows total count of filtered messages")
+            .define("logSummary", true);
 
-    public static boolean logDirtBlock;
-    public static int magicNumber;
-    public static String magicNumberIntroduction;
-    public static Set<Item> items;
+    private static final ModConfigSpec.BooleanValue SUPPRESS_CONTINUITY_WARNINGS =
+        BUILDER.comment(
+            "Whether to suppress repetitive Continuity mod warnings"
+        )
+            .comment("Filters 'Unknown block' and 'Invalid weights' warnings")
+            .define("suppressContinuityWarnings", true);
 
-    private static boolean validateItemName(final Object obj) {
-        return obj instanceof String itemName && BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(itemName));
-    }
+    private static final ModConfigSpec.BooleanValue SUPPRESS_RESOURCE_WARNINGS =
+        BUILDER.comment("Whether to suppress resource pack/texture warnings")
+            .comment(
+                "Filters 'Missing sprite', 'Invalid path', 'Unused frames' warnings"
+            )
+            .define("suppressResourceWarnings", true);
+
+    private static final ModConfigSpec.BooleanValue SUPPRESS_ETF_WARNINGS =
+        BUILDER.comment(
+            "Whether to suppress Entity Texture Features illegal path warnings"
+        ).define("suppressETFWarnings", true);
+
+    private static final ModConfigSpec.BooleanValue SUPPRESS_PFSOLVER_WARNINGS =
+        BUILDER.comment(
+            "Whether to suppress PresenceFootsteps 'Sound registered for unknown block' warnings"
+        ).define("suppressPFSolverWarnings", true);
+
+    public static final ModConfigSpec SPEC = BUILDER.build();
+
+    // Default values (used before config is loaded)
+    public static boolean suppressClassNotFoundException = true;
+    public static boolean logSuppressedWarnings = false;
+    public static boolean showModName = true;
+    public static boolean logSummary = true;
+    public static boolean suppressContinuityWarnings = true;
+    public static boolean suppressResourceWarnings = true;
+    public static boolean suppressETFWarnings = true;
+    public static boolean suppressPFSolverWarnings = true;
 
     @SubscribeEvent
     static void onLoad(final ModConfigEvent event) {
-        logDirtBlock = LOG_DIRT_BLOCK.get();
-        magicNumber = MAGIC_NUMBER.get();
-        magicNumberIntroduction = MAGIC_NUMBER_INTRODUCTION.get();
-
-        // convert the list of strings into a set of items
-        items = ITEM_STRINGS.get().stream().map(itemName -> BuiltInRegistries.ITEM.get(ResourceLocation.parse(itemName))).collect(Collectors.toSet());
+        suppressClassNotFoundException = SUPPRESS_CLASS_NOT_FOUND.get();
+        logSuppressedWarnings = LOG_SUPPRESSED_WARNINGS.get();
+        showModName = SHOW_MOD_NAME.get();
+        logSummary = LOG_SUMMARY.get();
+        suppressContinuityWarnings = SUPPRESS_CONTINUITY_WARNINGS.get();
+        suppressResourceWarnings = SUPPRESS_RESOURCE_WARNINGS.get();
+        suppressETFWarnings = SUPPRESS_ETF_WARNINGS.get();
+        suppressPFSolverWarnings = SUPPRESS_PFSOLVER_WARNINGS.get();
     }
 }
